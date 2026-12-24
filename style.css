@@ -215,7 +215,11 @@ h1 {
 .chat-panel input { min-width: 0; flex: 1; border: 1px solid var(--border); border-radius: 8px; padding: 8px; background: #0e100f; color: white; }
 .chat-panel button:disabled { opacity: .5; }
 .footer > p { color: #777e78; font-size: 12px; margin-top: 20px; }
-@media (max-width: 1000px) {
+/* Match the compact desktop composition while preserving browser zoom controls. */
+@media (min-width: 741px) {
+  #root { zoom: 0.8; }
+}
+@media (max-width: 800px) {
   .layout { width: calc(100% - 56px); grid-template-columns: 260px minmax(0,1fr); gap: 32px; }
   .profile-card { padding: 13px; }
   .profile-actions { gap: 5px; }
