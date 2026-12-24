@@ -1,0 +1,139 @@
+.slime-widget {
+  position: fixed;
+  z-index: 20;
+  right: max(20px, env(safe-area-inset-right));
+  bottom: max(16px, env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+}
+.slime-toggle {
+  position: relative;
+  width: 82px;
+  height: 68px;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  -webkit-tap-highlight-color: transparent;
+  --look-x: 0px;
+  --look-y: 0px;
+}
+.slime-toggle:focus-visible { outline: 2px solid #91d85b; border-radius: 12px; outline-offset: 3px; }
+.slime-sprite { display: block; width: 100%; height: 100%; overflow: visible; }
+.slime-body { transform-box: view-box; transform-origin: 50% 84%; animation: slime-breathe 2.8s ease-in-out infinite; }
+.slime-eyes { transform-box: fill-box; transform-origin: center; animation: slime-blink 5.2s steps(1,end) infinite; }
+.slime-gaze { transform: translate(var(--look-x,0px),var(--look-y,0px)); transition: transform .13s ease-out; }
+.slime-shadow { opacity: .65; transform-box: fill-box; transform-origin: center; animation: slime-shadow 2.8s ease-in-out infinite; }
+.slime-sparks { opacity: 0; }
+@keyframes slime-breathe {
+  0%,100% { transform: translateY(0) scale(1,1); }
+  42% { transform: translateY(-.7px) scale(.98,1.035); }
+  70% { transform: translateY(0) scale(1.025,.975); }
+}
+@keyframes slime-blink {
+  0%, 43%, 47%, 100% { transform: scaleY(1); }
+  44%, 46% { transform: scaleY(.18); }
+}
+@keyframes slime-shadow {
+  0%,100% { transform: scaleX(1); opacity:.65; }
+  42% { transform: scaleX(.94); opacity:.48; }
+}
+@keyframes slime-hop {
+  0%,100% { transform: translateY(0) scale(1,1); }
+  15% { transform: translateY(0) scale(1.13,.84); }
+  40% { transform: translateY(-2.8px) scale(.95,1.06) rotate(-3deg); }
+  68% { transform: translateY(-1px) scale(1,1) rotate(2deg); }
+  84% { transform: translateY(0) scale(1.08,.9); }
+}
+@keyframes slime-work {
+  0%,100% { transform: translateY(0) scale(1.06,.93); }
+  25% { transform: translateY(-1.8px) scale(.96,1.03); }
+  50% { transform: translateY(0) scale(1.08,.92); }
+  75% { transform: translateY(-1px) scale(1,1); }
+}
+@keyframes slime-scan {
+  0%,100% { transform: translateX(-1px); }
+  50% { transform: translateX(1px); }
+}
+@keyframes pixel-spark {
+  0%,100% { opacity:0; transform:translateY(1px); }
+  30%,65% { opacity:1; transform:translateY(-1px); }
+}
+@media (hover:hover) {
+  .slime-toggle:hover .slime-body { animation: slime-hop .8s ease-in-out infinite; }
+  .slime-toggle:hover .slime-sparks { opacity: 1; }
+  .slime-toggle:hover .spark-one { animation: pixel-spark .8s steps(2,end) infinite; }
+  .slime-toggle:hover .spark-two { animation: pixel-spark .8s steps(2,end) .2s infinite; }
+}
+.slime-toggle:active .slime-body { animation: none; transform: scale(1.12,.84); }
+.slime-sprite.is-working .slime-body { animation: slime-work .65s ease-in-out infinite; }
+.slime-sprite.is-working .slime-gaze { animation: slime-scan .7s steps(3,end) infinite; }
+.slime-sprite.is-working .slime-sparks { opacity:1; }
+.is-working .spark-one { animation: pixel-spark .7s steps(2,end) infinite; }
+.is-working .spark-two { animation: pixel-spark .7s steps(2,end) .23s infinite; }
+.is-working .spark-three { animation: pixel-spark .7s steps(2,end) .45s infinite; }
+.slime-tooltip {
+  position: absolute;
+  right: 76px;
+  bottom: 23px;
+  white-space: nowrap;
+  background: #1a211a;
+  color: #dcebd7;
+  border: 1px solid #344532;
+  border-radius: 8px;
+  padding: 7px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  opacity: 0;
+  transform: translateX(5px);
+  pointer-events: none;
+  transition: opacity .16s, transform .16s;
+}
+.slime-toggle:hover .slime-tooltip, .slime-toggle:focus-visible .slime-tooltip { opacity:1; transform:translateX(0); }
+.slime-panel {
+  width: min(370px, calc(100vw - 32px));
+  max-height: calc(100dvh - 112px);
+  display: flex;
+  flex-direction: column;
+  background: #141715;
+  border: 1px solid #344134;
+  border-radius: 17px;
+  box-shadow: 0 16px 48px #0008, 0 0 0 1px #0003;
+  overflow: hidden;
+  animation: panel-in .18s ease-out;
+}
+@keyframes panel-in { from { opacity:0; transform:translateY(8px) scale(.98); } to { opacity:1; transform:translateY(0) scale(1); } }
+.slime-panel-head { display:flex; align-items:center; gap:10px; padding:12px 14px; border-bottom:1px solid #2d352d; }
+.slime-avatar { width:38px; height:36px; background:#243322; border:1px solid #354b30; border-radius:9px; }
+.slime-panel-head strong { display:block; color:#eff5ed; font-size:15px; }
+.slime-status { display:flex; align-items:center; gap:6px; color:#a5b4a2; font-size:11px; margin-top:3px; }
+.slime-status i { width:6px; height:6px; background:#80d65d; border-radius:50%; }
+.slime-close { margin-left:auto; width:30px; height:30px; border:1px solid #303b30; border-radius:8px; background:#1e251e; color:#d3ddd1; font-size:22px; line-height:1; }
+.slime-messages { min-height:100px; max-height:min(360px, 48dvh); overflow-y:auto; overscroll-behavior:contain; padding:13px; }
+.slime-bubble { color:#d9e1d8; font-size:13px; line-height:1.5; white-space:pre-wrap; overflow-wrap:anywhere; margin-bottom:9px; padding:9px 11px; background:#222923; border-radius:10px 10px 10px 3px; }
+.slime-bubble.user-message { margin-left:22px; background:#2b422b; border-radius:10px 10px 3px 10px; color:#ecf6e8; }
+.slime-prompts { display:grid; gap:6px; }
+.slime-prompts button { text-align:left; padding:7px 9px; border:1px solid #344333; background:transparent; border-radius:8px; color:#bcd5b6; font-size:12px; }
+.slime-prompts button:hover, .slime-close:hover { background:#293829; }
+.slime-form { display:flex; gap:8px; border-top:1px solid #2d352d; padding:11px; }
+.slime-form input { flex:1; min-width:0; color:#edf4ea; background:#101410; border:1px solid #344034; border-radius:9px; padding:9px 10px; font-size:13px; }
+.slime-form button { border:0; border-radius:9px; width:36px; background:#83d965; color:#142713; font-size:22px; font-weight:700; }
+.slime-form button:disabled { opacity:.45; cursor:default; }
+.slime-thinking { display:flex; align-items:center; gap:4px; padding:6px 2px; color:#a7c4a0; }
+.slime-thinking span { width:5px; height:5px; background:#8bd466; animation:pixel-spark .85s steps(2,end) infinite; }
+.slime-thinking span:nth-child(2) { animation-delay:.15s; }
+.slime-thinking span:nth-child(3) { animation-delay:.3s; }
+.slime-thinking em { font-style:normal; font-size:11px; margin-left:5px; }
+@media (max-width:600px) {
+  .slime-widget { right:12px; bottom:max(10px,env(safe-area-inset-bottom)); gap:6px; }
+  .slime-toggle { width:68px; height:56px; }
+  .layout { padding-bottom:86px; }
+  .slime-tooltip { right:62px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .slime-widget *, .slime-widget *::before, .slime-widget *::after { animation:none!important; transition:none!important; }
+  .slime-sprite.is-working .slime-sparks, .slime-thinking span { opacity:1; }
+}
