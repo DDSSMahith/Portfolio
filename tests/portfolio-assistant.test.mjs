@@ -2,6 +2,7 @@ import { after, before, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Readable } from 'node:stream';
 import { createServer } from 'vite';
+import productionHandler from '../api/ask.js';
 
 let server;
 let servePortfolioAsk;
@@ -12,7 +13,7 @@ before(async () => {
     server: { middlewareMode: true },
     appType: 'custom'
   });
-  ({ servePortfolioAsk } = await server.ssrLoadModule('/server/portfolio-assistant.ts'));
+  ({ servePortfolioAsk } = await server.ssrLoadModule('/server/portfolio-assistant.js'));
 });
 after(async () => { await server?.close(); });
 
@@ -28,6 +29,16 @@ async function request(method, body, key = '') {
   return result;
 }
 const question = { messages: [{ role: 'user', text: 'What did Mahith build?' }] };
+
+test('the production entry point loads using native Node ESM', async () => {
+  const result = {};
+  await productionHandler({ method: 'GET' }, {
+    writeHead(status) { result.status = status; },
+    end(body) { result.body = JSON.parse(body); }
+  });
+  assert.equal(result.status, 405);
+  assert.deepEqual(result.body, { error: 'Method not allowed' });
+});
 
 test('rejects unsupported methods and invalid conversations', async () => {
   assert.equal((await request('GET', '')).status, 405);
@@ -57,6 +68,7 @@ test('returns the Gemini answer and keeps the key in the server request', async 
 });
 
 test('handles provider failures without exposing provider details', async (t) => {
+  t.mock.method(console, 'error', () => {});
   t.mock.method(globalThis, 'fetch', async () => new Response('provider details', { status: 500 }));
   const result = await request('POST', question, 'test-key');
   assert.equal(result.status, 502);

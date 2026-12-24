@@ -1,10 +1,16 @@
-import type { IncomingMessage, ServerResponse } from 'node:http';
-import { profile } from '../profile';
+// @ts-check
+import { profile } from '../profile.js';
 
 const MAX_BODY_BYTES = 50_000;
-type ChatMessage = { role: 'user' | 'assistant'; text: string };
+/** @typedef {{ role: 'user' | 'assistant', text: string }} ChatMessage */
+/** @typedef {import('node:http').IncomingMessage & { body?: unknown }} Request */
 
-function reply(res: ServerResponse, status: number, body: object) {
+/**
+ * @param {import('node:http').ServerResponse} res
+ * @param {number} status
+ * @param {object} body
+ */
+function reply(res, status, body) {
   res.writeHead(status, {
     'Content-Type': 'application/json; charset=utf-8',
     'Cache-Control': 'no-store',
@@ -13,10 +19,15 @@ function reply(res: ServerResponse, status: number, body: object) {
   res.end(JSON.stringify(body));
 }
 
-async function readMessages(req: IncomingMessage & { body?: unknown }): Promise<ChatMessage[]> {
-  let input: unknown = req.body;
+/**
+ * @param {Request} req
+ * @returns {Promise<ChatMessage[]>}
+ */
+async function readMessages(req) {
+  let input = req.body;
   if (input === undefined) {
-    const chunks: Buffer[] = [];
+    /** @type {Buffer[]} */
+    const chunks = [];
     let size = 0;
     for await (const chunk of req) {
       const buffer = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
@@ -28,12 +39,12 @@ async function readMessages(req: IncomingMessage & { body?: unknown }): Promise<
   }
   const serialized = typeof input === 'string' ? input : JSON.stringify(input);
   if (!serialized || Buffer.byteLength(serialized, 'utf8') > MAX_BODY_BYTES) throw new Error('Invalid body');
-  const parsed: unknown = JSON.parse(serialized);
+  /** @type {unknown} */
+  const parsed = JSON.parse(serialized);
   if (!parsed || typeof parsed !== 'object' || !('messages' in parsed) || !Array.isArray(parsed.messages)) throw new Error('Invalid messages');
-  const messages: unknown[] = parsed.messages;
-  if (!messages.length || messages.length > 40) throw new Error('Invalid message count');
-  const result = messages.map((message): ChatMessage => {
-    if (!message || typeof message !== 'object' || !('role' in message) || !('text' in message)
+  if (!parsed.messages.length || parsed.messages.length > 40) throw new Error('Invalid message count');
+  const result = parsed.messages.map(/** @returns {ChatMessage} */ (message) => {
+    if (!message || typeof message !== 'object'
       || (message.role !== 'user' && message.role !== 'assistant') || typeof message.text !== 'string'
       || !message.text.trim() || message.text.length > 4000) throw new Error('Invalid message');
     return { role: message.role, text: message.text.trim() };
@@ -42,13 +53,14 @@ async function readMessages(req: IncomingMessage & { body?: unknown }): Promise<
   return result;
 }
 
-export async function servePortfolioAsk(
-  req: IncomingMessage & { body?: unknown },
-  res: ServerResponse,
-  apiKey = process.env.GEMINI_API_KEY
-) {
+/**
+ * @param {Request} req
+ * @param {import('node:http').ServerResponse} res
+ * @param {string | undefined} [apiKey]
+ */
+export async function servePortfolioAsk(req, res, apiKey = process.env.GEMINI_API_KEY) {
   if (req.method !== 'POST') return reply(res, 405, { error: 'Method not allowed' });
-  let messages: ChatMessage[];
+  let messages;
   try {
     messages = await readMessages(req);
   } catch {
@@ -68,14 +80,17 @@ export async function servePortfolioAsk(
         }))
       })
     });
-    if (!response.ok) throw new Error('Provider error');
-    const data = await response.json() as {
-      candidates?: { content?: { parts?: { text?: string }[] } }[];
-    };
+    if (!response.ok) {
+      console.error('Gemini request failed', { status: response.status });
+      return reply(res, 502, { error: 'Assistant temporarily unavailable' });
+    }
+    /** @type {{ candidates?: { content?: { parts?: { text?: string }[] } }[] }} */
+    const data = await response.json();
     const answer = data.candidates?.[0]?.content?.parts?.map(part => part.text || '').join('').trim();
     if (!answer) throw new Error('Empty response');
     return reply(res, 200, { answer: answer.slice(0, 4000) });
-  } catch {
+  } catch (error) {
+    console.error('Gemini request failed', { kind: error instanceof Error ? error.name : 'UnknownError' });
     return reply(res, 502, { error: 'Assistant temporarily unavailable' });
   }
 }

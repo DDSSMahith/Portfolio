@@ -1,7 +1,7 @@
 import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { servePortfolioAsk } from './server/portfolio-assistant';
+import { servePortfolioAsk } from './server/portfolio-assistant.js';
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, '.', '');

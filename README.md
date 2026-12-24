@@ -29,15 +29,15 @@ The Vite development and preview servers provide the same `/api/ask` endpoint us
 3. Add `GEMINI_API_KEY` under **Settings → Environment Variables** for Production and, if desired, Preview. Redeploy after changing the variable.
 4. Set `main` as the production branch. With the Git integration connected, pushes to `main` create production deployments and pull requests can create preview deployments.
 
-The Vercel Function at `api/ask.ts` handles Gemini requests server-side. The key never needs a `VITE_` prefix. Configure Gemini quotas and add platform-level rate limiting if the assistant receives substantial traffic.
+The Vercel Function at `api/ask.js` handles Gemini requests server-side. The key never needs a `VITE_` prefix. Configure Gemini quotas and add platform-level rate limiting if the assistant receives substantial traffic.
 
 Vercel documentation · [Vite](https://vercel.com/docs/frameworks/frontend/vite) · [Node.js Functions](https://vercel.com/docs/functions/runtimes/node-js) · [Environment variables](https://vercel.com/docs/environment-variables)
 
 ## Content and assets
 
-- `profile.ts` contains the portfolio text and the assistant’s context.
+- `profile.js` contains the portfolio text and the assistant’s context.
 - `Image.jpg` and `D D S S Mahith.pdf` are imported directly from the repository root. Replacing either file updates the asset on the next build.
 - `App.tsx`, `style.css`, `SlimeAssistant.tsx` and `slime.css` define the interface and animations.
-- `server/portfolio-assistant.ts` validates requests and calls Gemini. `api/ask.ts` exposes it on Vercel.
+- `server/portfolio-assistant.js` validates requests and calls Gemini. `api/ask.js` exposes it on Vercel.
 
 The GitHub Actions workflow runs type checks, tests and the production build on pull requests and pushes to `main`.

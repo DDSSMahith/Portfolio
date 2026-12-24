@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { profile } from './profile';
+import { profile } from './profile.js';
 import SlimeAssistant from './SlimeAssistant';
 import profilePhoto from './Image.jpg';
 import resumeUrl from './D D S S Mahith.pdf?url';
