@@ -4,6 +4,12 @@ import SlimeAssistant from './SlimeAssistant';
 import TechBadges from './TechBadges';
 import profilePhoto from './Image.jpg';
 import resumeUrl from './D D S S Mahith.pdf?url';
+import indicoLogo from './assets/companies/indicolabs.jpeg';
+import aicooLogo from './assets/companies/aicoo.jpeg';
+import wiseMangoLogo from './assets/companies/wisemango.jpeg';
+import wonderkidsLogo from './assets/companies/wonderkids.jpeg';
+import luxuryInTasteLogo from './assets/companies/lit.jpeg';
+import nullClassLogo from './assets/companies/nullclass.jpeg';
 import './style.css';
 
 type IconName = 'github' | 'linkedin' | 'mail' | 'download' | 'send' | 'briefcase' | 'layers' | 'code' | 'graduation' | 'arrow' | 'message' | 'check';
@@ -86,14 +92,23 @@ function SectionTitle({icon, children}: {icon: IconName; children: React.ReactNo
   return <div className="section-title"><Icon name={icon} size={23}/><h2>{children}</h2></div>;
 }
 
-const companyMarks = ['IL','AI','WM','W','LT','N'];
+const companyLogos: Record<string, string> = {
+  'Indico Labs': indicoLogo,
+  'AICOO': aicooLogo,
+  'Wise Mango Inc': wiseMangoLogo,
+  'Wonderkids': wonderkidsLogo,
+  'LuxuryinTaste': luxuryInTasteLogo,
+  'NullClass': nullClassLogo,
+};
 function Experience() {
   return <section id="experience" className="content-section">
     <SectionTitle icon="briefcase">Experience</SectionTitle>
     <div className="card-list">
-      {profile.experience.map((job,i) => <article className="experience-card" key={job.company}>
+      {profile.experience.map(job => <article className="experience-card" key={job.company}>
         <div className="job-top">
-          <div className="job-identity"><span className={'company-mark mark-'+i}>{companyMarks[i]}</span>
+          <div className="job-identity"><span className={'company-mark'+(job.company==='Wise Mango Inc'?' company-mark--wise':job.company==='LuxuryinTaste'?' company-mark--lit':'')}>{companyLogos[job.company]
+            ? <img src={companyLogos[job.company]} alt="" />
+            : <span>{job.company.slice(0, 2)}</span>}</span>
             <div><h3>{job.role}</h3><p className="company">{job.company}</p></div>
           </div>
           <span className="date">{job.date}</span>

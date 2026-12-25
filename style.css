@@ -149,9 +149,10 @@ h1 {
 .job-top, .project-top { justify-content: space-between; gap: 12px; }
 .job-identity { gap: 12px; min-width: 0; }
 .company-mark {
-  width: 39px;
-  height: 39px;
+  width: 44px;
+  height: 44px;
   border-radius: 10px;
+  overflow: hidden;
   display: grid;
   place-items: center;
   flex: none;
@@ -162,11 +163,9 @@ h1 {
   color: #e7b85f;
   background: #33291b;
 }
-.mark-1 { color: #89b7e6; background: #1c2938; }
-.mark-2 { color: #9cdbc0; background: #1a3028; }
-.mark-3 { color: #bdabec; background: #29213b; }
-.mark-4 { color: #e4b49c; background: #352720; }
-.mark-5 { color: #c3d889; background: #29301e; }
+.company-mark img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.company-mark--wise img { transform: scale(1.45); }
+.company-mark--lit img { transform: scale(1.08); }
 .experience-card h3, .project-card h3, .skill-card h3 { font-size: 17px; font-weight: 650; letter-spacing: -.035em; line-height: 1.35; }
 .company, .project-subtitle { font-size: 13px; color: var(--muted); margin-top: 3px; }
 .date {
