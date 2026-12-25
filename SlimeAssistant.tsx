@@ -2,7 +2,6 @@ import React, { useEffect, useRef, useState } from 'react';
 import './slime.css';
 
 type Message = { role: 'user' | 'assistant'; text: string };
-const prompts = ['What did Mahith build at Indico Labs?', 'Tell me about VeriSight', 'What are his strongest skills?'];
 
 function Slime({working = false}: {working?: boolean}) {
   return <svg className={'slime-sprite'+(working?' is-working':'')} viewBox="0 0 36 28" shapeRendering="crispEdges" aria-hidden="true">
@@ -29,7 +28,8 @@ function Slime({working = false}: {working?: boolean}) {
   </svg>;
 }
 
-export default function SlimeAssistant() {
+export default function SlimeAssistant({featuredProject = 'VeriSight'}: {featuredProject?: string}) {
+  const prompts = ['Tell me about '+featuredProject, 'What did Mahith build at Indico Labs?', 'What are his strongest skills?'];
   const [open,setOpen] = useState(false);
   const [busy,setBusy] = useState(false);
   const [input,setInput] = useState('');

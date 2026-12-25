@@ -37,7 +37,10 @@ Vercel documentation · [Vite](https://vercel.com/docs/frameworks/frontend/vite)
 
 - `profile.js` contains the portfolio text and the assistant’s context.
 - `Image.jpg` and `D D S S Mahith.pdf` are imported directly from the repository root. Replacing either file updates the asset on the next build.
-- `App.tsx`, `style.css`, `SlimeAssistant.tsx` and `slime.css` define the interface and animations.
+- `App.tsx`, `style.css`, `ProjectVisual.tsx`, `TechBadges.tsx`, `SlimeAssistant.tsx` and `slime.css` define the interface and animations.
+- The project explorer uses local site captures in `assets/` for VeriSight and LexAssist. These are static captures of the public demos and can be replaced when the demos change. The Carbon preview is an illustration.
+- Company logos live in `assets/companies/`. Project and experience content, technology tags and toolkit categories are in `profile.js`.
+- The About section requests recent public repositories from the GitHub API and links to the profile when the API is unavailable.
 - `server/portfolio-assistant.js` validates requests and calls Gemini. `api/ask.js` exposes it on Vercel.
 
 The GitHub Actions workflow runs type checks, tests and the production build on pull requests and pushes to `main`.

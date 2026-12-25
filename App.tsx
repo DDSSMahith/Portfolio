@@ -2,7 +2,10 @@ import React, { useEffect, useState } from 'react';
 import { profile } from './profile.js';
 import SlimeAssistant from './SlimeAssistant';
 import TechBadges from './TechBadges';
+import PortfolioIcon from './PortfolioIcons';
+import ProjectVisual from './ProjectVisual';
 import profilePhoto from './Image.jpg';
+import brandMark from './favicon.svg';
 import resumeUrl from './D D S S Mahith.pdf?url';
 import indicoLogo from './assets/companies/indicolabs.jpeg';
 import aicooLogo from './assets/companies/aicoo.jpeg';
@@ -12,161 +15,232 @@ import luxuryInTasteLogo from './assets/companies/lit.jpeg';
 import nullClassLogo from './assets/companies/nullclass.jpeg';
 import './style.css';
 
-type IconName = 'github' | 'linkedin' | 'mail' | 'download' | 'send' | 'briefcase' | 'layers' | 'code' | 'graduation' | 'arrow' | 'message' | 'check';
-const iconPaths: Record<IconName, React.ReactNode> = {
-  github: <path d="M9 19c-4.3 1.3-4.3-2.2-6-2.7m12 5v-3.3c0-1 .1-1.5-.5-2.1 3.1-.3 6.3-1.5 6.3-7A5.5 5.5 0 0 0 19.3 5c.2-.7.6-2.1-.2-3.6 0 0-1.2-.4-4 1.5a13.6 13.6 0 0 0-7.2 0C5.1 1 3.9 1.4 3.9 1.4 3.1 2.9 3.5 4.3 3.7 5A5.5 5.5 0 0 0 2.2 9c0 5.5 3.2 6.7 6.3 7-.5.5-.6 1.1-.6 2.1V22" />,
-  linkedin: <><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M8 10v7m0-10v.2M12 17v-7m0 3c0-4 5-4 5 0v4"/></>,
-  mail: <><rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></>,
-  download: <><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></>,
-  send: <><path d="m22 2-7 20-4-9-9-4 20-7ZM11 13 22 2"/></>,
-  briefcase: <><rect x="2.5" y="7" width="19" height="14" rx="3"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 12h18m-10 0v2h2v-2"/></>,
-  layers: <><path d="m12 3 10 5-10 5L2 8l10-5Zm-10 9 10 5 10-5M2 16l10 5 10-5"/></>,
-  code: <><path d="m8 6-6 6 6 6m8-12 6 6-6 6m-3-15-2 18"/></>,
-  graduation: <><path d="m2 9 10-5 10 5-10 5L2 9Zm4 3v5c4 4 8 4 12 0v-5m4-3v8"/></>,
-  arrow: <><path d="M6 18 18 6M8 6h10v10"/></>,
-  message: <><path d="M21 11a9 9 0 0 1-9 9H4l1.5-4A9 9 0 1 1 21 11Z"/></>,
-  check: <path d="m5 12 4 4L19 6"/>
+const companyLogos: Record<string, string> = {
+  'Indico Labs': indicoLogo, AICOO: aicooLogo, 'Wise Mango Inc': wiseMangoLogo,
+  Wonderkids: wonderkidsLogo, LuxuryinTaste: luxuryInTasteLogo, NullClass: nullClassLogo,
 };
-function Icon({name, size = 18}: {name: IconName; size?: number}) {
-  return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{iconPaths[name]}</svg>;
-}
-
-const roles = ['AI & ML Engineer', 'Computer Vision Engineer', 'Full-Stack Developer'];
-function RotatingRole() {
-  const [role, setRole] = useState(0);
-  useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const timer = window.setInterval(() => setRole(n => (n + 1) % roles.length), 3800);
-    return () => window.clearInterval(timer);
-  }, []);
-  return <span className="role" key={role}>{roles[role]}<span className="caret" aria-hidden="true"/></span>;
-}
-
-const sections: {id: string; label: string; icon: IconName}[] = [
-  {id:'experience', label:'Experience', icon:'briefcase'},
-  {id:'projects', label:'Projects', icon:'layers'},
-  {id:'skills', label:'Skills', icon:'code'},
-  {id:'education', label:'Education', icon:'graduation'}
+const projectLinks: Record<string, { source: string; demo: string }> = {
+  VeriSight: {source:'https://github.com/DDSSMahith/VeriSight', demo:'https://verisight-dfd.vercel.app'},
+  LexAssist: {source:'https://github.com/DDSSMahith/LexAssist', demo:'https://lexassist-demo.vercel.app'},
+};
+const navigation = [
+  {id:'projects', label:'Work'}, {id:'experience', label:'Experience'},
+  {id:'skills', label:'Toolkit'}, {id:'about', label:'About'},
 ];
 
-function ProfileCard() {
+function Header() {
   const [active, setActive] = useState('');
   useEffect(() => {
-    const onScroll = () => {
+    const update = () => {
       let current = '';
-      for (const section of sections) {
-        const el = document.getElementById(section.id);
-        if (el && el.getBoundingClientRect().top < 180) current = section.id;
+      for (const item of navigation) {
+        const el = document.getElementById(item.id);
+        if (el && el.getBoundingClientRect().top < 150) current = item.id;
       }
       setActive(current);
     };
-    window.addEventListener('scroll', onScroll, {passive:true});
-    onScroll();
-    return () => window.removeEventListener('scroll', onScroll);
+    window.addEventListener('scroll', update, {passive:true});
+    update();
+    return () => window.removeEventListener('scroll', update);
   }, []);
-  return <aside className="sidebar">
-    <div className="profile-card">
-      <div className="portrait-frame">
-        <img className="portrait" src={profilePhoto} alt="D D S S Mahith outdoors" width="3072" height="3851"/>
-      </div>
-      <div className="availability"><span/> Open to opportunities</div>
-      <h2>D D S S Mahith</h2>
-      <div className="socials">
-        <a href={profile.github} target="_blank" rel="noreferrer" aria-label="GitHub" title="GitHub"><Icon name="github"/></a>
-        <a href={profile.linkedin} target="_blank" rel="noreferrer" aria-label="LinkedIn" title="LinkedIn"><Icon name="linkedin"/></a>
-        <a href={'mailto:'+profile.email} aria-label="Email" title="Email"><Icon name="mail"/></a>
-      </div>
-      <div className="profile-actions">
-        <a className="button secondary" href={resumeUrl} download="D D S S Mahith.pdf"><Icon name="download" size={16}/> Download CV</a>
-        <a className="button green" href={'mailto:'+profile.email}><Icon name="send" size={16}/> Contact</a>
+  return <header className="site-header">
+    <div className="header-inner shell">
+      <a className="wordmark" href="#top" aria-label="Mahith, back to top">
+        <img src={brandMark} alt=""/><span>Mahith<span className="wordmark-dot">.</span></span>
+      </a>
+      <nav className="main-nav" aria-label="Main navigation">
+        {navigation.map(item=><a href={'#'+item.id} key={item.id} className={active===item.id?'current':''} aria-current={active===item.id?'location':undefined}>{item.label}</a>)}
+      </nav>
+      <a className="header-contact" href={'mailto:'+profile.email}><PortfolioIcon name="mail" size={16}/> <span>Let’s talk</span></a>
+    </div>
+  </header>;
+}
+
+function PortraitStudy() {
+  return <div className="portrait-study" aria-label="Portrait of D D S S Mahith">
+    <div className="study-grid"/>
+    <svg className="study-orbits" viewBox="0 0 420 340" fill="none" aria-hidden="true">
+      <g stroke="#769b7d" strokeOpacity=".45">
+        <ellipse cx="208" cy="172" rx="161" ry="132" transform="rotate(-19 208 172)"/>
+        <ellipse cx="208" cy="172" rx="181" ry="145" transform="rotate(-19 208 172)"/>
+        <ellipse cx="208" cy="172" rx="200" ry="159" transform="rotate(-19 208 172)"/>
+        <path d="M22 170h376M208 15v310" strokeDasharray="3 5"/>
+      </g>
+      <g fill="#a4edb0"><rect x="52" y="120" width="5" height="5"/><rect x="362" y="219" width="5" height="5"/></g>
+    </svg>
+    <div className="study-label study-label-top"><span className="signal-dot"/> PROFILE STUDY</div>
+    <div className="portrait-mount"><img src={profilePhoto} alt="D D S S Mahith outdoors" width="3072" height="3851"/></div>
+    <div className="study-label study-label-bottom"><span>FIG. 01</span><span>MAHITH / INDIA</span></div>
+    <span className="study-cross cross-one">+</span><span className="study-cross cross-two">+</span>
+  </div>;
+}
+
+function Hero() {
+  return <section className="hero shell" aria-labelledby="hero-title">
+    <div className="hero-copy">
+      <div className="eyebrow"><span className="eyebrow-line"/> D D S S Mahith <span className="eyebrow-divider">/</span> Engineering portfolio</div>
+      <h1 id="hero-title">I build systems that <em>see, reason</em> &amp; automate.</h1>
+      <p>AI &amp; ML engineer based in India, building computer vision systems, full-stack applications and workflow automation.</p>
+      <div className="hero-actions">
+        <a className="primary-action" href="#projects">Explore my work <PortfolioIcon name="right" size={18}/></a>
+        <a className="quiet-action" href={resumeUrl} download="D D S S Mahith.pdf"><PortfolioIcon name="download" size={17}/> Download CV</a>
       </div>
     </div>
-    <nav className="side-nav" aria-label="Portfolio sections">
-      <span className="nav-label">On this page</span>
-      {sections.map(s => <a key={s.id} href={'#'+s.id} className={active===s.id?'active':''}><Icon name={s.icon} size={17}/>{s.label}<span className="nav-arrow">↗</span></a>)}
-    </nav>
-  </aside>;
+    <PortraitStudy/>
+    <div className="hero-meta">
+      <span><PortfolioIcon name="pin" size={16}/> India</span>
+      <span><i className="signal-dot"/> Open to opportunities</span>
+      <div className="hero-socials">
+        <a href={profile.github} target="_blank" rel="noreferrer" aria-label="GitHub"><PortfolioIcon name="github" size={18}/></a>
+        <a href={profile.linkedin} target="_blank" rel="noreferrer" aria-label="LinkedIn"><PortfolioIcon name="linkedin" size={18}/></a>
+      </div>
+    </div>
+  </section>;
 }
 
-function SectionTitle({icon, children}: {icon: IconName; children: React.ReactNode}) {
-  return <div className="section-title"><Icon name={icon} size={23}/><h2>{children}</h2></div>;
+function SectionHeading({number, title, description}: {number: string; title: string; description: string}) {
+  return <div className="section-heading">
+    <div><div className="section-index"><span>{number}</span> / PORTFOLIO INDEX</div><h2>{title}</h2></div>
+    <p>{description}</p>
+  </div>;
 }
 
-const companyLogos: Record<string, string> = {
-  'Indico Labs': indicoLogo,
-  'AICOO': aicooLogo,
-  'Wise Mango Inc': wiseMangoLogo,
-  'Wonderkids': wonderkidsLogo,
-  'LuxuryinTaste': luxuryInTasteLogo,
-  'NullClass': nullClassLogo,
-};
-function Experience() {
-  return <section id="experience" className="content-section">
-    <SectionTitle icon="briefcase">Experience</SectionTitle>
-    <div className="card-list">
-      {profile.experience.map(job => <article className="experience-card" key={job.company}>
-        <div className="job-top">
-          <div className="job-identity"><span className={'company-mark'+(job.company==='Wise Mango Inc'?' company-mark--wise':job.company==='LuxuryinTaste'?' company-mark--lit':'')}>{companyLogos[job.company]
-            ? <img src={companyLogos[job.company]} alt="" />
-            : <span>{job.company.slice(0, 2)}</span>}</span>
-            <div><h3>{job.role}</h3><p className="company">{job.company}</p></div>
-          </div>
-          <span className="date">{job.date}</span>
+function Projects({selected, onSelect}: {selected: number; onSelect: (i: number)=>void}) {
+  const [details, setDetails] = useState(false);
+  const project = profile.projects[selected];
+  const links = projectLinks[project.name];
+  const select = (i: number) => { onSelect(i); setDetails(false); };
+  return <section id="projects" className="portfolio-section shell">
+    <SectionHeading number="01" title="Selected work" description="Explore the systems behind the projects."/>
+    <div className="project-select" aria-label="Choose a project">
+      {profile.projects.map((p,i)=><button key={p.name} onClick={()=>select(i)} aria-pressed={selected===i}>
+        <span className="select-number">0{i+1}</span>{p.name}<PortfolioIcon name="arrow" size={15}/>
+      </button>)}
+    </div>
+    <article className="featured-project" key={project.name}>
+      <ProjectVisual key={project.name} art={project.art as 'vision'|'legal'|'carbon'}/>
+      <div className="project-copy">
+        <div className="project-kicker"><span className="signal-dot"/>{project.category} <span> / </span> {project.date}</div>
+        <h3>{project.name}</h3>
+        <p className="project-subtitle">{project.subtitle}</p>
+        <p className="project-description">{project.detail}</p>
+        <TechBadges items={project.tools}/>
+        <div className="project-result"><PortfolioIcon name="check" size={16}/>{project.result}</div>
+        <div className="project-actions">
+          {links && <><a href={links.demo} target="_blank" rel="noreferrer">Live demo <PortfolioIcon name="arrow" size={15}/></a>
+            <a href={links.source} target="_blank" rel="noreferrer"><PortfolioIcon name="github" size={16}/> Source</a></>}
+          <button onClick={()=>setDetails(!details)} aria-expanded={details} aria-controls="project-details">{details?'Less detail':'Case notes'} <PortfolioIcon name="down" size={15}/></button>
         </div>
-        <ul className="job-highlights">{job.highlights.map(point=><li key={point}>{point}</li>)}</ul>
-        <TechBadges items={job.tools.split(' · ')}/>
+      </div>
+      <div id="project-details" className="project-details" hidden={!details}><h4>Engineering notes</h4><ul>{project.highlights.map(h=><li key={h}>{h}</li>)}</ul></div>
+    </article>
+  </section>;
+}
+
+function Experience({selected, onSelect}: {selected: number; onSelect: (i: number)=>void}) {
+  return <section id="experience" className="portfolio-section shell">
+    <SectionHeading number="02" title="Experience" description="A closer look at the teams and problems I’ve worked with."/>
+    <div className="timeline">
+      {profile.experience.map((job,i)=><article className={'timeline-item'+(selected===i?' is-open':'')} key={job.company}>
+        <button className="timeline-trigger" onClick={()=>onSelect(selected===i?-1:i)} aria-expanded={selected===i} aria-controls={'job-'+i}>
+          <span className={'company-mark'+(job.company==='Wise Mango Inc'?' company-mark--wise':job.company==='LuxuryinTaste'?' company-mark--lit':'')}>
+            {companyLogos[job.company]?<img src={companyLogos[job.company]} alt=""/>:job.company.slice(0,2)}
+          </span>
+          <span className="timeline-name"><strong>{job.company}</strong><span>{job.role}</span></span>
+          <span className="timeline-date">{job.date}</span><PortfolioIcon name="down" size={18}/>
+        </button>
+        <div className="timeline-content" id={'job-'+i} hidden={selected!==i}>
+          <ul>{job.highlights.map(h=><li key={h}>{h}</li>)}</ul>
+          <TechBadges items={job.tools.split(' · ')}/>
+        </div>
       </article>)}
     </div>
   </section>;
 }
 
-function Projects() {
-  const [expanded,setExpanded] = useState<string|null>(null);
-  return <section id="projects" className="content-section">
-    <SectionTitle icon="layers">Selected projects</SectionTitle>
-    <div className="card-list">
-      {profile.projects.map((p,i)=><article className="project-card" key={p.name}>
-        <div className="project-top"><span className="project-number">0{i+1}</span><span className="date">{p.date}</span></div>
-        <h3>{p.name}</h3><p className="project-subtitle">{p.subtitle}</p>
-        <p className="job-detail">{p.detail}</p>
-        <ul className="project-highlights">{p.highlights.map(point=><li key={point}>{point}</li>)}</ul>
-        <TechBadges items={p.tools}/>
-        <button className="detail-toggle" onClick={()=>setExpanded(expanded===p.name?null:p.name)} aria-expanded={expanded===p.name}>{expanded===p.name?'Hide results':'View results'} <span>{expanded===p.name?'−':'↗'}</span></button>
-        {expanded===p.name && <p className="result"><Icon name="check" size={16}/>{p.result}</p>}
-      </article>)}
+function Toolkit({openProject, openJob}: {openProject: (i:number)=>void; openJob: (i:number)=>void}) {
+  const [group, setGroup] = useState(4);
+  const [selected, setSelected] = useState('React');
+  const projects = profile.projects.map((p,i)=>({p,i})).filter(({p})=>p.tools.some(t=>t.toLowerCase()===selected.toLowerCase()));
+  const jobs = profile.experience.map((p,i)=>({p,i})).filter(({p})=>p.tools.split(' · ').some(t=>t.toLowerCase()===selected.toLowerCase()));
+  return <section id="skills" className="portfolio-section shell">
+    <SectionHeading number="03" title="Technical toolkit" description="Select a technology to see where it appears in my work."/>
+    <div className="toolkit-panel">
+      <div className="toolkit-groups" aria-label="Technology categories">
+        {profile.skills.map((s,i)=><button key={s.name} onClick={()=>{setGroup(i);setSelected(s.items.split(', ')[0]);}} aria-pressed={group===i}>{s.name}</button>)}
+      </div>
+      <div className="toolkit-body">
+        <div><div className="small-label">{profile.skills[group].name}</div>
+          <TechBadges items={profile.skills[group].items.split(', ')} onSelect={setSelected} selected={selected}/></div>
+        <div className="toolkit-related"><div className="small-label">Used in / {selected}</div>
+          {projects.map(({p,i})=><button key={p.name} onClick={()=>openProject(i)}><span>{p.name}<small>Project</small></span><PortfolioIcon name="arrow" size={16}/></button>)}
+          {jobs.map(({p,i})=><button key={p.company} onClick={()=>openJob(i)}><span>{p.company}<small>Experience</small></span><PortfolioIcon name="arrow" size={16}/></button>)}
+          {!projects.length && !jobs.length && <p>Part of my toolkit. No specific project or role is tagged with this skill yet.</p>}
+        </div>
+      </div>
+    </div>
+  </section>;
+}
+
+type Repo = {name: string; html_url: string; description: string|null; language: string|null; updated_at: string};
+function GitHubActivity() {
+  const [repos, setRepos] = useState<Repo[]|null>(null);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch('https://api.github.com/users/DDSSMahith/repos?sort=updated&per_page=3', {signal:controller.signal})
+      .then(r=>{if(!r.ok) throw new Error('GitHub unavailable'); return r.json();})
+      .then(data=>{if(Array.isArray(data)) setRepos(data);})
+      .catch(()=>{if (!controller.signal.aborted) setFailed(true);});
+    return ()=>controller.abort();
+  }, []);
+  return <div className="github-activity">
+    <div className="activity-heading"><PortfolioIcon name="github" size={19}/><h3>From GitHub</h3></div>
+    {failed && <p className="activity-message">Recent repositories are temporarily unavailable.</p>}
+    {!failed && repos===null && <p className="activity-message">Loading recent repositories…</p>}
+    {repos?.length===0 && <p className="activity-message">No public repositories found.</p>}
+    {repos?.map(r=><a className="repo-row" href={r.html_url} key={r.name} target="_blank" rel="noreferrer">
+      <span><strong>{r.name}</strong><small>{r.language || 'Repository'} · Updated {new Date(r.updated_at).toLocaleDateString('en',{month:'short',day:'numeric',year:'numeric'})}</small></span>
+      <PortfolioIcon name="arrow" size={15}/>
+    </a>)}
+    <a className="github-profile-link" href={profile.github} target="_blank" rel="noreferrer">Visit GitHub profile <PortfolioIcon name="arrow" size={15}/></a>
+  </div>;
+}
+
+function About() {
+  return <section id="about" className="portfolio-section shell">
+    <SectionHeading number="04" title="Beyond the work" description="Education, recognition and the latest from my GitHub."/>
+    <div className="about-grid">
+      <div className="about-card"><div className="small-label">Education</div><h3>Woxsen University</h3>
+        <p>B.Tech Computer Science · AI &amp; ML</p><span className="about-meta">2023 – 2027 · CGPA {profile.cgpa}/10</span>
+        <details><summary>Leadership &amp; achievements</summary><ul>{profile.achievements.map(a=><li key={a}>{a}</li>)}</ul></details>
+        <details><summary>Certifications</summary><ul>{profile.certifications.map(a=><li key={a}>{a}</li>)}</ul></details>
+        <details><summary>Languages</summary><p>{profile.languages.join(' · ')}</p></details>
+      </div>
+      <GitHubActivity/>
     </div>
   </section>;
 }
 
 export default function App() {
-  return <div className="layout" id="top">
-    <ProfileCard/>
+  const [project, setProject] = useState(0);
+  const [job, setJob] = useState(0);
+  const goTo = (id: string) => {
+    if (window.location.hash !== '#'+id) window.history.pushState(null, '', '#'+id);
+    document.getElementById(id)?.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+  };
+  return <div id="top">
+    <Header/>
     <main>
-      <section className="intro" aria-label="Introduction">
-        <h1>I’m D D S S Mahith,<br/><RotatingRole/><br/>Based in India.</h1>
-        <p className="intro-copy">{profile.summary}</p>
-        <div className="stats">
-          <div><strong>{profile.experience.length}</strong><span>Internships</span></div>
-          <div><strong>{profile.projects.length}</strong><span>Selected projects</span></div>
-          <div><strong>40k+</strong><span>Potential clients</span></div>
-          <div><strong>{profile.cgpa}</strong><span>CGPA / 10</span></div>
-        </div>
-      </section>
-      <Experience/>
-      <Projects/>
-      <section id="skills" className="content-section">
-        <SectionTitle icon="code">Technical skills</SectionTitle>
-        <div className="skill-grid">{profile.skills.map(s=><article className="skill-card" key={s.name}><h3>{s.name}</h3><TechBadges items={s.items.split(', ')}/></article>)}</div>
-      </section>
-      <section id="education" className="content-section">
-        <SectionTitle icon="graduation">Education & recognition</SectionTitle>
-        <article className="experience-card"><div className="job-top"><div><h3>Woxsen University</h3><p className="company">B.Tech Computer Science · AI & ML</p></div><span className="date">2023 – 2027</span></div><p className="job-detail">CGPA {profile.cgpa}/10 · India</p></article>
-        <article className="experience-card recognition"><h3>Leadership & achievements</h3>{profile.achievements.map(a=><p key={a}>{a}</p>)}</article>
-        <article className="experience-card recognition"><h3>Certifications</h3>{profile.certifications.map(a=><p key={a}>{a}</p>)}</article>
-        <article className="experience-card recognition"><h3>Languages</h3><div className="tools">{profile.languages.map(a=><span key={a}>{a}</span>)}</div></article>
-      </section>
-      <footer className="footer"><h2>Get in touch</h2><a className="email-link" href={'mailto:'+profile.email}>{profile.email} <Icon name="arrow" size={16}/></a></footer>
+      <Hero/>
+      <Projects selected={project} onSelect={setProject}/>
+      <Experience selected={job} onSelect={setJob}/>
+      <Toolkit openProject={i=>{setProject(i);goTo('projects');}} openJob={i=>{setJob(i);goTo('experience');}}/>
+      <About/>
+      <footer className="site-footer shell"><div><div className="small-label">Have a project in mind?</div><h2>Let’s make it work.</h2></div>
+        <a className="primary-action" href={'mailto:'+profile.email}>Get in touch <PortfolioIcon name="arrow" size={17}/></a>
+      </footer>
     </main>
-    <SlimeAssistant/>
+    <SlimeAssistant featuredProject={profile.projects[project].name}/>
   </div>;
 }
