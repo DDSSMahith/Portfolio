@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { profile } from './profile.js';
 import SlimeAssistant from './SlimeAssistant';
+import TechBadges from './TechBadges';
 import profilePhoto from './Image.jpg';
 import resumeUrl from './D D S S Mahith.pdf?url';
 import './style.css';
@@ -98,7 +99,7 @@ function Experience() {
           <span className="date">{job.date}</span>
         </div>
         <ul className="job-highlights">{job.highlights.map(point=><li key={point}>{point}</li>)}</ul>
-        <div className="tools">{job.tools.split(' · ').map(t=><span key={t}>{t}</span>)}</div>
+        <TechBadges items={job.tools.split(' · ')}/>
       </article>)}
     </div>
   </section>;
@@ -114,7 +115,7 @@ function Projects() {
         <h3>{p.name}</h3><p className="project-subtitle">{p.subtitle}</p>
         <p className="job-detail">{p.detail}</p>
         <ul className="project-highlights">{p.highlights.map(point=><li key={point}>{point}</li>)}</ul>
-        <div className="tools">{p.tools.map(t=><span key={t}>{t}</span>)}</div>
+        <TechBadges items={p.tools}/>
         <button className="detail-toggle" onClick={()=>setExpanded(expanded===p.name?null:p.name)} aria-expanded={expanded===p.name}>{expanded===p.name?'Hide results':'View results'} <span>{expanded===p.name?'−':'↗'}</span></button>
         {expanded===p.name && <p className="result"><Icon name="check" size={16}/>{p.result}</p>}
       </article>)}
@@ -140,7 +141,7 @@ export default function App() {
       <Projects/>
       <section id="skills" className="content-section">
         <SectionTitle icon="code">Technical skills</SectionTitle>
-        <div className="skill-grid">{profile.skills.map(s=><article className="skill-card" key={s.name}><h3>{s.name}</h3><div className="tools">{s.items.split(', ').map(t=><span key={t}>{t}</span>)}</div></article>)}</div>
+        <div className="skill-grid">{profile.skills.map(s=><article className="skill-card" key={s.name}><h3>{s.name}</h3><TechBadges items={s.items.split(', ')}/></article>)}</div>
       </section>
       <section id="education" className="content-section">
         <SectionTitle icon="graduation">Education & recognition</SectionTitle>

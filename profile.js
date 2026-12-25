@@ -55,13 +55,14 @@ export const profile = {
     ], result: '92.7% classification accuracy · 50+ objects', tools: ['TensorFlow', 'OpenCV', 'Streamlit', 'CNN'], art: 'carbon' }
   ],
   skills: [
-    { name: 'AI & language models', items: 'LLM API integration, RAG, LangChain, AI automation, model evaluation' },
-    { name: 'Machine learning & data', items: 'Scikit-learn, Pandas, TensorFlow, Keras, PyTorch, Neural networks, CNNs, Time series, Predictive modeling, Model optimization, Matplotlib, Data visualization' },
-    { name: 'Computer vision', items: 'OpenCV, Facial recognition, Image classification, Deepfake analysis, Media analysis' },
-    { name: 'Programming languages', items: 'Python, JavaScript, TypeScript, Java, SQL, C#' },
-    { name: 'Web & backend', items: 'React, Next.js, Node.js, Express, FastAPI, REST APIs, HTML5, CSS3' },
-    { name: 'Databases & cloud', items: 'PostgreSQL, MySQL, MongoDB, AWS, Docker, Vercel, Heroku, Railway' },
-    { name: 'Automation & tools', items: 'n8n, Make, Apify, Git, GitHub, Unity' }
+    { name: 'AI & language models', items: 'LLM APIs, RAG, LangChain, OpenRouter, Google GenAI, AI automation, Model evaluation' },
+    { name: 'Machine learning & data', items: 'Scikit-learn, NumPy, Pandas, SciPy, TensorFlow, Keras, PyTorch, Matplotlib, Plotly, spaCy, Streamlit, Neural networks, CNNs, Time series, Predictive modeling, Model optimization, Data visualization' },
+    { name: 'Computer vision', items: 'OpenCV, MediaPipe, Ultralytics YOLO, Facial recognition, Image classification, Deepfake analysis, Media analysis' },
+    { name: 'Programming languages', items: 'Python, JavaScript, TypeScript, Java, SQL, C#, HTML5, CSS3' },
+    { name: 'Web & mobile', items: 'React, Next.js, Vue, React Native, Expo, Vite, Tailwind CSS, React Router, Streamlit' },
+    { name: 'Backend & data', items: 'Node.js, Express, FastAPI, Django REST, REST APIs, PostgreSQL, Neon, MySQL, MongoDB, Supabase, Drizzle ORM' },
+    { name: 'Cloud & developer tools', items: 'AWS, Docker, Vercel, Heroku, Railway, Git, GitHub' },
+    { name: 'Automation & game development', items: 'n8n, Make, Apify, Unity' }
   ],
   achievements: [
     'Research and Development Head, Science Club, Woxsen University — led project planning and technical reviews.',
