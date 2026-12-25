@@ -62,23 +62,19 @@ const paths: Record<string, React.ReactNode> = {
   network: <><circle cx="5" cy="12" r="2"/><circle cx="17" cy="5" r="2"/><circle cx="19" cy="18" r="2"/><path d="m7 11 8-5m-8 7 10 4m1-10 1 9"/></>,
 };
 
-function TechBadge({ name, onSelect, selected }: { name: string; onSelect?: (name: string) => void; selected?: boolean }) {
+function TechBadge({ name }: { name: string }) {
   const brand = brands[name];
   const local = localMarks[name];
   const concept = concepts[name] || 'code';
   const color = colors[name] || (brand ? `#${brand.hex}` : '#92c7a5');
-  const style = { '--tech-color': color } as React.CSSProperties;
-  const content = <>
+  return <span className="tech-badge" style={{ '--tech-color': color } as React.CSSProperties}>
     {local ? <img className="tech-mark" src={`${import.meta.env.BASE_URL}tech/${local}`} alt="" />
       : brand ? <svg className="tech-mark brand-mark" viewBox="0 0 24 24" aria-hidden="true"><path d={brand.path}/></svg>
       : <svg className="tech-mark concept-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[concept]}</svg>}
     <span>{name}</span>
-  </>;
-  return onSelect
-    ? <button type="button" className="tech-badge" style={style} aria-pressed={selected} onClick={()=>onSelect(name)}>{content}</button>
-    : <span className="tech-badge" style={style}>{content}</span>;
+  </span>;
 }
 
-export default function TechBadges({ items, onSelect, selected }: { items: string[]; onSelect?: (name: string) => void; selected?: string }) {
-  return <div className="tools tech-badges">{items.map(name => <TechBadge key={name} name={name} onSelect={onSelect} selected={selected===name}/>)}</div>;
+export default function TechBadges({ items }: { items: string[] }) {
+  return <div className="tools tech-badges">{items.map(name => <TechBadge key={name} name={name}/>)}</div>;
 }
